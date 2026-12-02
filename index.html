@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rakuzan — клан на сервере Альфа</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0b0b0c; --surface:#1a1a1d; --surface-2:#232327; --border:#2e2e33; --text:#e8e8ea; --muted:#9a9aa2; --strong:#fff; --danger:#8c3b3b; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; scroll-padding-top:70px; }
+  body { font-family:'Inter',system-ui,sans-serif; background:linear-gradient(180deg,#16161a 0%,var(--bg) 500px); color:var(--text); line-height:1.6; min-height:100vh; overflow-x:hidden; }
+  h1,h2,h3,.brand { font-family:'Orbitron','Inter',sans-serif; letter-spacing:.08em; }
+  a { color:inherit; text-decoration:none; }
+  button,input,select { font:inherit; }
+
+  /* ---------- Снег (только transform и opacity — не тормозит) ---------- */
+  #snow { position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:3; }
+  .flake { position:absolute; top:-12px; border-radius:50%; background:#fff; box-shadow:0 0 6px rgba(255,255,255,.7); animation:fall linear infinite; will-change:transform; }
+  @keyframes fall {
+    0%   { transform:translate3d(0,0,0); }
+    50%  { transform:translate3d(18px,50vh,0); }
+    100% { transform:translate3d(-8px,110vh,0); }
+  }
+  #progress { position:fixed; top:0; left:0; height:2px; width:0; background:#fff; z-index:30; }
+
+  nav { position:sticky; top:0; z-index:10; display:flex; justify-content:space-between; align-items:center; padding:16px clamp(16px,5vw,64px); background:rgba(11,11,12,.92); border-bottom:1px solid var(--border); }
+  .brand { font-weight:800; color:var(--strong); }
+  nav ul { list-style:none; display:flex; gap:24px; }
+  nav a { color:var(--muted); font-size:.92rem; transition:color .2s; }
+  nav a:hover { color:var(--strong); }
+  @media (max-width:640px){ nav ul{gap:14px} nav a{font-size:.82rem} }
+
+  main, footer { position:relative; z-index:2; }
+
+  .hero { min-height:calc(100vh - 65px); display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:80px 20px; }
+  .tag { display:inline-block; padding:6px 14px; border:1px solid var(--border); border-radius:999px; font-size:.8rem; color:var(--muted); text-transform:uppercase; letter-spacing:.2em; margin-bottom:24px; background:var(--surface); }
+  .hero h1 { font-size:clamp(3rem,11vw,7rem); font-weight:800; line-height:1; color:var(--strong); }
+  .hero p { color:var(--muted); max-width:540px; margin:20px auto 36px; }
+  .ip-box { display:inline-flex; align-items:center; gap:14px; flex-wrap:wrap; justify-content:center; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px 12px 12px 22px; }
+  .ip-label { font-size:.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:.15em; }
+  .ip { font-family:'Orbitron',sans-serif; font-size:1.15rem; color:var(--strong); }
+
+  .btn { cursor:pointer; border:none; font-weight:600; font-size:.9rem; padding:11px 20px; border-radius:10px; transition:background .2s,color .2s,border-color .2s; }
+  .btn-primary { background:#f2f2f4; color:#0b0b0c; } .btn-primary:hover { background:#fff; }
+  .btn-ghost { background:transparent; color:var(--text); border:1px solid var(--border); } .btn-ghost:hover { border-color:#4a4a52; }
+  .btn-danger { background:var(--danger); color:#fff; padding:6px 12px; font-size:.8rem; }
+
+  section { padding:88px clamp(16px,5vw,64px); max-width:1100px; margin:0 auto; }
+  .section-head { margin-bottom:44px; text-align:center; }
+  .kicker { color:var(--muted); font-size:.8rem; text-transform:uppercase; letter-spacing:.25em; }
+  .section-head h2 { font-size:clamp(1.8rem,4vw,2.6rem); font-weight:800; color:var(--strong); margin-top:8px; }
+  .divider { width:60px; height:2px; background:#5a5a63; margin:18px auto 0; }
+
+  /* Появление при прокрутке — лёгкое */
+  .reveal { opacity:0; transform:translateY(20px); transition:opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity:1; transform:none; }
+
+  .about-text { text-align:center; color:var(--muted); max-width:700px; margin:0 auto; font-size:1.05rem; }
+
+  .rules { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+  .rule { background:var(--surface); border:1px solid var(--border); border-left:3px solid #5a5a63; border-radius:14px; padding:22px 24px; transition:border-color .2s, background .2s; }
+  .rule:hover { border-color:#55555e; background:var(--surface-2); }
+  .rule .n { font-family:'Orbitron',sans-serif; font-size:1.2rem; font-weight:800; color:#4a4a52; }
+  .rule h3 { font-size:1rem; color:var(--strong); margin:6px 0; font-family:'Inter',sans-serif; letter-spacing:0; font-weight:600; }
+  .rule p { color:var(--muted); font-size:.93rem; }
+
+  .roles { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:24px; }
+  .card.leader { border-color:#5a5a63; }
+  .card h3 { font-size:.95rem; color:var(--strong); margin-bottom:14px; }
+  .member { display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--border); }
+  .member:last-child { border-bottom:none; }
+  .badge { font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.1em; }
+  .empty { color:#5f5f68; font-size:.9rem; }
+
+  .server-box { text-align:center; background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:52px 24px; }
+  .server-box h2 { color:var(--strong); font-size:clamp(1.5rem,4vw,2rem); font-weight:800; }
+  .server-box p { color:var(--muted); margin:12px auto 24px; max-width:480px; }
+  .cmd { font-family:'Orbitron',sans-serif; font-size:1.1rem; color:var(--strong); background:var(--bg); border:1px solid var(--border); padding:10px 18px; border-radius:10px; display:inline-block; margin-bottom:20px; }
+
+  .sigil { position:relative; display:inline-block; }
+  .ring { position:absolute; inset:-34px -50px; border:1px dashed #3a3a42; border-radius:50%; animation:spin 40s linear infinite; pointer-events:none; }
+  .ring::after { content:""; position:absolute; top:-3px; left:50%; width:6px; height:6px; margin-left:-3px; border-radius:50%; background:#fff; box-shadow:0 0 10px #fff; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  #slogan { border-right:2px solid #fff; padding-right:2px; animation:caret .8s steps(1) infinite; }
+  @keyframes caret { 50% { border-color:transparent; } }
+  .btn-tg { display:inline-block; margin-top:8px; padding:13px 28px; border-radius:12px; font-weight:600; font-size:.95rem; color:#fff; text-decoration:none; border:1px solid #55555e; background:linear-gradient(90deg,#2a2a30,#4a4a55,#2a2a30); background-size:200% 100%; animation:tgShine 4s linear infinite, tgPulse 2.5s ease-in-out infinite; transition:border-color .2s; }
+  .btn-tg:hover { border-color:#fff; }
+  @keyframes tgShine { to { background-position:-200% 0; } }
+  @keyframes tgPulse { 0%,100% { box-shadow:0 0 0 0 rgba(255,255,255,0); } 50% { box-shadow:0 0 22px 2px rgba(255,255,255,.14); } }
+  .warn-cards { display:grid; gap:12px; max-width:760px; margin:0 auto; }
+  .warn-card { background:var(--surface); border:1px solid var(--border); border-left:3px solid #8c3b3b; border-radius:12px; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+  .warn-card strong { color:var(--strong); font-family:'Orbitron',sans-serif; font-size:.95rem; }
+  footer { text-align:center; padding:32px 20px; color:#5f5f68; font-size:.85rem; border-top:1px solid var(--border); }
+
+  /* ---------- Модалки ---------- */
+  .overlay { position:fixed; inset:0; background:rgba(0,0,0,.75); display:none; align-items:center; justify-content:center; padding:20px; z-index:50; }
+  .overlay.open { display:flex; }
+  .modal { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:28px; width:100%; max-width:440px; max-height:90vh; overflow:auto; }
+  .modal.wide { max-width:760px; }
+  .modal h2 { font-size:1.1rem; color:var(--strong); margin-bottom:6px; }
+  .modal .sub { color:var(--muted); font-size:.88rem; margin-bottom:18px; }
+  .field { width:100%; background:var(--bg); border:1px solid var(--border); color:var(--text); padding:11px 14px; border-radius:10px; margin-bottom:12px; outline:none; }
+  .field:focus { border-color:#6a6a74; }
+  .row { display:flex; gap:10px; align-items:center; }
+  .row .field { margin-bottom:0; }
+  .actions { display:flex; gap:10px; justify-content:flex-end; margin-top:14px; }
+  .admin-cols { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  @media (max-width:700px){ .admin-cols{grid-template-columns:1fr} }
+  .admin-list { max-height:260px; overflow:auto; margin-top:12px; }
+  .admin-list .member { gap:8px; }
+  .admin-list select { background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:4px 6px; font-size:.8rem; }
+  .warn-text { font-size:.82rem; color:var(--muted); }
+  .section-title { font-size:.85rem; color:var(--strong); margin-top:18px; font-family:'Orbitron',sans-serif; letter-spacing:.1em; }
+
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(120px); background:#f2f2f4; color:#0b0b0c; padding:12px 22px; border-radius:10px; font-weight:600; font-size:.9rem; transition:transform .3s ease; z-index:60; }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div id="snow" aria-hidden="true"></div>
+<div id="progress"></div>
+
+<nav>
+  <div class="brand">RAKUZAN</div>
+  <ul>
+    <li><a href="#rules">Правила</a></li>
+    <li><a href="#members">Состав</a></li>
+    <li><a href="#chat">Чат</a></li>
+    <li><a href="#server">Вход</a></li>
+  </ul>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="tag">Minecraft · Сервер Альфа</span>
+  <div class="sigil"><span class="ring" aria-hidden="true"></span><h1>RAKUZAN</h1></div>
+  <p><span id="slogan">Сильный клан, честная игра и команда, на которую можно положиться.</span></p>
+  <div class="ip-box">
+    <div>
+      <div class="ip-label">Телепорт в клан</div>
+      <div class="ip">/warp rakuzan</div>
+    </div>
+    <button class="btn btn-primary" id="copyWarp">Копировать</button>
+  </div>
+</header>
+
+<section id="rules">
+  <div class="section-head reveal">
+    <div class="kicker">Законы клана</div>
+    <h2>Правила</h2>
+    <div class="divider"></div>
+  </div>
+  <div class="rules">
+    <div class="rule reveal"><div class="n">01</div><h3>Уважение к каждому</h3><p>Никаких оскорблений, травли и дискриминации в чате и личных сообщениях.</p></div>
+    <div class="rule reveal"><div class="n">02</div><h3>Честная игра</h3><p>Читы, макросы и любые модификации, дающие преимущество, запрещены.</p></div>
+    <div class="rule reveal"><div class="n">03</div><h3>Командность</h3><p>Предавать клан и сливать базы союзников нельзя. Спорные решения принимает руководство.</p></div>
+    <div class="rule reveal"><div class="n">04</div><h3>Защита территории</h3><p>Территорию клана не трогаем без согласования. Споры решаются через руководство.</p></div>
+    <div class="rule reveal"><div class="n">05</div><h3>Реклама и спам</h3><p>Реклама сторонних серверов и ссылок в чатах клана запрещена.</p></div>
+    <div class="rule reveal"><div class="n">06</div><h3>Наказания</h3><p>За нарушения возможны предупреждение, изоляция и исключение. Решение принимает руководство.</p></div>
+  </div>
+</section>
+
+<section id="members">
+  <div class="section-head reveal">
+    <div class="kicker">Наши люди</div>
+    <h2>Состав клана</h2>
+    <div class="divider"></div>
+  </div>
+  <div class="roles" id="rolesBox"><p class="empty">Загрузка состава…</p></div>
+</section>
+
+<section id="chat">
+  <div class="server-box reveal">
+    <div class="kicker">Наше общение</div>
+    <h2>Чат клана в Telegram</h2>
+    <p>Новости, сборы, набор и все обсуждения в нашей конфе. Заходи, знакомься с командой.</p>
+    <a class="btn-tg" href="https://t.me/+cIorM-dKwhwwMDli" target="_blank" rel="noopener">Вступить в Telegram</a>
+  </div>
+</section>
+
+<section id="warns">
+  <div class="section-head reveal">
+    <div class="kicker">Дисциплина</div>
+    <h2>Варны</h2>
+    <div class="divider"></div>
+  </div>
+  <div class="warn-cards" id="warnsPublic"><p class="empty">Варнов нет</p></div>
+</section>
+
+<section id="server">
+  <div class="server-box reveal">
+    <h2>Как попасть к нам</h2>
+    <p>Зайди на сервер Альфа и введи команду ниже. Телепорт сразу приведёт в клан.</p>
+    <div class="cmd">/warp rakuzan</div><br>
+    <button class="btn btn-primary" id="copyWarp2">Скопировать команду</button>
+  </div>
+</section>
+</main>
+
+<footer>© Rakuzan · Сервер Альфа</footer>
+
+<!-- Модалка пароля -->
+<div class="overlay" id="passOverlay">
+  <div class="modal">
+    <h2 id="passTitle">Введите пароль</h2>
+    <div class="sub" id="passSub"></div>
+    <input class="field" type="password" id="passInput" autocomplete="off">
+    <div class="actions">
+      <button class="btn btn-ghost" id="passCancel">Отмена</button>
+      <button class="btn btn-primary" id="passOk">Войти</button>
+    </div>
+  </div>
+</div>
+
+<!-- Админ-панель -->
+<div class="overlay" id="adminOverlay">
+  <div class="modal wide">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+      <h2>Панель управления</h2>
+      <button class="btn btn-ghost" id="adminClose">Закрыть</button>
+    </div>
+    <div class="sub">Видно только вам. Esc — закрыть.</div>
+    <div class="admin-cols">
+      <div>
+        <h3 class="section-title">ВАРНЫ</h3>
+        <form id="warnForm" style="margin-top:12px;">
+          <input class="field" id="warnNick" placeholder="Ник игрока" required maxlength="32">
+          <input class="field" id="warnReason" placeholder="Причина" required maxlength="200">
+          <button class="btn btn-primary" type="submit">Выдать варн</button>
+        </form>
+        <div class="admin-list" id="warnList"></div>
+      </div>
+      <div>
+        <h3 class="section-title">СОСТАВ</h3>
+        <form id="memberForm" style="margin-top:12px;">
+          <div class="row">
+            <input class="field" id="memNick" placeholder="Ник" required maxlength="32">
+            <select class="field" id="memRole" style="max-width:160px;">
+              <option value="Участник">Участник</option>
+              <option value="Заместитель">Заместитель</option>
+              <option value="Лидер">Лидер</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" type="submit" style="margin-top:12px;">Добавить</button>
+        </form>
+        <div class="admin-list" id="memberList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ROLE_ORDER = ['Лидер', 'Заместитель', 'Участник'];
+  let db = null, user = null, members = [], warns = [];
+
+  /* ---------- Снег: 60 лёгких снежинок ---------- */
+  (function makeSnow() {
+    const box = $('snow');
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < 60; i++) {
+      const f = document.createElement('i');
+      const size = 2 + Math.random() * 4;
+      f.className = 'flake';
+      f.style.left = (Math.random() * 100) + '%';
+      f.style.width = f.style.height = size + 'px';
+      f.style.opacity = (0.35 + Math.random() * 0.55).toFixed(2);
+      f.style.animationDuration = (10 + Math.random() * 12).toFixed(1) + 's';
+      f.style.animationDelay = (-Math.random() * 20).toFixed(1) + 's';
+      frag.appendChild(f);
+    }
+    box.appendChild(frag);
+  })();
+
+  /* ---------- Полоса прогресса ---------- */
+  addEventListener('scroll', () => {
+    const h = document.documentElement.scrollHeight - innerHeight;
+    $('progress').style.width = (h > 0 ? (scrollY / h) * 100 : 0) + '%';
+  }, { passive: true });
+
+  /* ---------- Появление при прокрутке ---------- */
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+  }, { threshold: 0.12 });
+  function observe() { document.querySelectorAll('.reveal:not(.in)').forEach((el) => io.observe(el)); }
+
+  function toast(text) {
+    const t = $('toast'); t.textContent = text; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+  async function sha256(s) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  /* ---------- Публичный состав ---------- */
+  function renderPublic() {
+    const box = $('rolesBox');
+    if (!db) { box.innerHTML = '<p class="empty">Состав временно недоступен.</p>'; observe(); return; }
+    box.innerHTML = ROLE_ORDER.map((role) => {
+      const list = members.filter((m) => m.role === role);
+      const rows = list.length
+        ? list.map((m) => `<div class="member"><span>${esc(m.name)}</span><span class="badge">${esc(role)}</span></div>`).join('')
+        : '<p class="empty">Пока никого</p>';
+      return `<div class="card reveal ${role === 'Лидер' ? 'leader' : ''}"><h3>${esc(role.toUpperCase())}</h3>${rows}</div>`;
+    }).join('');
+    observe();
+  }
+
+  /* ---------- Публичные варны (видят все) ---------- */
+  function renderWarnsPublic() {
+    const box = $('warnsPublic');
+    box.innerHTML = warns.length ? warns.map((w) => `
+      <div class="warn-card reveal in">
+        <div><strong>${esc(w.nick)}</strong><div class="warn-text">${esc(w.reason)}</div></div>
+        <span class="badge">${esc(w.date)}</span>
+      </div>`).join('') : '<p class="empty">Варнов нет</p>';
+  }
+
+  /* ---------- Админ ---------- */
+  function renderAdmin() {
+    $('memberList').innerHTML = members.length ? members.map((m) => `
+      <div class="member">
+        <span>${esc(m.name)}</span>
+        <div class="row">
+          <select data-role-id="${esc(m.id)}">
+            ${ROLE_ORDER.map((r) => `<option ${r === m.role ? 'selected' : ''}>${esc(r)}</option>`).join('')}
+          </select>
+          <button class="btn btn-danger" data-del-member="${esc(m.id)}">✕</button>
+        </div>
+      </div>`).join('') : '<p class="empty">Состав пуст</p>';
+
+    $('warnList').innerHTML = warns.length ? warns.map((w) => `
+      <div class="member">
+        <div><strong>${esc(w.nick)}</strong><div class="warn-text">${esc(w.reason)} · ${esc(w.date)}</div></div>
+        <button class="btn btn-danger" data-del-warn="${esc(w.id)}">✕</button>
+      </div>`).join('') : '<p class="empty">Варнов нет</p>';
+  }
+
+  /* ---------- Пароль ---------- */
+  let passResolve = null;
+  function askPassword(title, sub) {
+    return new Promise((resolve) => {
+      passResolve = resolve;
+      $('passTitle').textContent = title; $('passSub').textContent = sub;
+      $('passInput').value = '';
+      $('passOverlay').classList.add('open');
+      setTimeout(() => $('passInput').focus(), 50);
+    });
+  }
+  function closePass(value) {
+    $('passOverlay').classList.remove('open');
+    if (passResolve) { passResolve(value); passResolve = null; }
+  }
+
+  async function openAdmin() {
+    if (!db || !user) { toast('Панель недоступна'); return; }
+    if (!(await user.isOwner())) { toast('Доступ только для владельца клана'); return; }
+    const cfg = await db.doc('config/admin').get();
+    const setup = !cfg.exists;
+    const pass = await askPassword(
+      setup ? 'Создайте пароль' : 'Введите пароль',
+      setup ? 'Этот пароль будет нужен для входа в панель' : 'Нажмите Del, чтобы открыть панель'
+    );
+    if (pass === null || pass === '') return;
+    const hash = await sha256(pass);
+    if (setup) { await db.doc('config/admin').set({ hash }); toast('Пароль сохранён'); }
+    else if (cfg.data().hash !== hash) { toast('Неверный пароль'); return; }
+    $('adminOverlay').classList.add('open');
+    renderAdmin();
+  }
+  function closeAdmin() { $('adminOverlay').classList.remove('open'); }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { if ($('passOverlay').classList.contains('open')) closePass(null); else closeAdmin(); return; }
+    const typing = e.target.matches('input, textarea, select, [contenteditable]');
+    if (e.key === 'Delete' && !typing && !$('adminOverlay').classList.contains('open') && !$('passOverlay').classList.contains('open')) {
+      e.preventDefault(); openAdmin();
+    }
+  });
+  $('passOk').addEventListener('click', () => closePass($('passInput').value));
+  $('passCancel').addEventListener('click', () => closePass(null));
+  $('passInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') closePass($('passInput').value); });
+  $('adminClose').addEventListener('click', closeAdmin);
+
+  $('warnForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); if (!db) return;
+    const nick = $('warnNick').value.trim(), reason = $('warnReason').value.trim();
+    await db.collection('warns').add({ nick, reason, date: new Date().toLocaleDateString('ru-RU'), created: Date.now() });
+    $('warnNick').value = ''; $('warnReason').value = '';
+    toast('Варн выдан');
+  });
+  $('memberForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); if (!db) return;
+    await db.collection('members').add({ name: $('memNick').value.trim(), role: $('memRole').value });
+    $('memNick').value = '';
+    toast('Добавлен в состав');
+  });
+  $('adminOverlay').addEventListener('click', async (e) => {
+    const delW = e.target.dataset.delWarn, delM = e.target.dataset.delMember;
+    if (delW && db) { await db.collection('warns').doc(delW).delete(); toast('Варн снят'); }
+    if (delM && db) { await db.collection('members').doc(delM).delete(); toast('Удалён из состава'); }
+  });
+  $('adminOverlay').addEventListener('change', async (e) => {
+    const id = e.target.dataset.roleId;
+    if (id && db) { await db.collection('members').doc(id).update({ role: e.target.value }); toast('Роль изменена'); }
+  });
+
+  function copy(text) {
+    const done = () => toast('Скопировано: ' + text);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => toast('Не удалось скопировать'));
+    else toast('Не удалось скопировать');
+  }
+  $('copyWarp').addEventListener('click', () => copy('/warp rakuzan'));
+  $('copyWarp2').addEventListener('click', () => copy('/warp rakuzan'));
+
+  /* ---------- База ---------- */
+  function typeSlogan() {
+    const el = document.getElementById('slogan');
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const full = el.textContent; el.textContent = '';
+    let i = 0;
+    (function step() {
+      el.textContent = full.slice(0, ++i);
+      if (i < full.length) setTimeout(step, 38);
+    })();
+  }
+  typeSlogan();
+
+  (async function init() {
+    observe();
+    try {
+      if (!window.claude || !window.claude.use) return renderPublic();
+      db = await window.claude.use('db');
+      user = await window.claude.use('user');
+      if (!db) return renderPublic();
+
+      db.collection('members').onSnapshot((snap) => {
+        members = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderPublic();
+        if ($('adminOverlay').classList.contains('open')) renderAdmin();
+      }, () => renderPublic());
+
+      db.collection('warns').onSnapshot((snap) => {
+        warns = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.created || 0) - (a.created || 0));
+        renderWarnsPublic();
+        if ($('adminOverlay').classList.contains('open')) renderAdmin();
+      }, () => {});
+    } catch (err) {
+      renderPublic();
+    }
+  })();
+})();
+</script>
+</body>
+</html>
